@@ -4,6 +4,7 @@ import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
 import java.util.Scanner;
 
+
 public class Validaciones {
 
     private final DateTimeFormatter formatoFecha = DateTimeFormatter.ofPattern("dd/MM/uuuu")
@@ -60,11 +61,18 @@ public class Validaciones {
         return numero;
     }
 
-    public String validarTexto(Scanner sc) {
+    public String validarTexto(Scanner sc, int minimo, int maximo) {
         String texto = leerNoVacio(sc);
+        boolean longitud = validarLongitud(texto, minimo, maximo);
+
         if (!texto.matches("[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ ]+")) {
             System.out.print("Solo se permiten letras, sin números ni caracteres especiales: ");
-            return validarTexto(sc);
+            return validarTexto(sc, minimo, maximo);
+        }
+
+        if (!longitud) {
+            System.out.print(armarMensajeLongitud(minimo, maximo, "caracteres"));
+            return validarTexto(sc, minimo, maximo);
         }
         return texto;
     }
@@ -78,20 +86,31 @@ public class Validaciones {
         return texto;
     }
 
-    public String validarSoloNumeros(Scanner sc) {
+    public String validarSoloNumeros(Scanner sc, int minimo, int maximo) {
         String texto = leerNoVacio(sc);
+        boolean longitud = validarLongitud(texto, minimo, maximo);
         if (!texto.matches("[0-9]+")) {
             System.out.print("Solo se permiten números, sin espacios ni guiones: ");
-            return validarSoloNumeros(sc);
+            return validarSoloNumeros(sc, minimo, maximo);
+        }
+
+        if (!longitud) {
+            System.out.print(armarMensajeLongitud(minimo, maximo, "números"));
+            return validarSoloNumeros(sc, minimo, maximo);
         }
         return texto;
     }
 
-    public String validarDireccion(Scanner sc) {
+    public String validarDireccion(Scanner sc, int minimo, int maximo) {
         String texto = leerNoVacio(sc);
+        boolean longitud = validarLongitud(texto, minimo, maximo);
         if (!texto.matches("[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ #.,/-]+")) {
             System.out.print("Dirección no válida, solo se permiten letras, números y los símbolos # - . , /: ");
-            return validarDireccion(sc);
+            return validarDireccion(sc, minimo, maximo);
+        }
+        if (!longitud) {
+            System.out.print(armarMensajeLongitud(minimo, maximo, "caracteres"));
+            return validarDireccion(sc, minimo, maximo);
         }
         return texto;
     }
@@ -116,5 +135,42 @@ public class Validaciones {
         }
         System.out.print("Ingrese una opción correcta (Si/No): ");
         return validarSiNo(sc);
+    }
+
+    public boolean validarLongitud(String texto, int minimo, int maximo) {
+        return texto.length() >= minimo && texto.length() <= maximo;
+    }
+
+    public String validarMarca(Scanner sc, int minimo, int maximo) {
+        String texto = leerNoVacio(sc);
+        boolean longitud = validarLongitud(texto, minimo, maximo);
+
+        if (!texto.matches("[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ -]+")) {
+            System.out.print("Solo se permiten letras y guiones, sin números ni otros caracteres especiales: ");
+            return validarMarca(sc, minimo, maximo);
+        }
+
+        if (!longitud) {
+            System.out.print(armarMensajeLongitud(minimo, maximo, "caracteres"));
+            return validarMarca(sc, minimo, maximo);
+        }
+        return texto;
+    }
+
+    private String armarMensajeLongitud(int minimo, int maximo, String unidad) {
+        if (minimo == maximo) {
+            return "Solo se permiten exactamente " + minimo + " " + unidad + ": ";
+        } else {
+            return "Solo se permiten mínimo " + minimo + " y máximo " + maximo + " " + unidad + ": ";
+        }
+    }
+
+    public String validarPlaca(Scanner sc){
+        String texto = leerNoVacio(sc).toUpperCase();
+        if (!texto.matches("[A-Z]{3}[0-9]{3}")) {
+            System.out.print("La placa debe contener exactamente 3 letras seguidas de 3 números (ABC123): ");
+            return validarPlaca(sc);
+        }
+        return texto;
     }
 }
